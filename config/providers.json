@@ -1,0 +1,16 @@
+{
+  "capabilities": {
+    "text": [
+      {"name": "human_review_queue", "kind": "manual", "enabled": true},
+      {"name": "local_template", "kind": "local", "enabled": true}
+    ],
+    "video": [
+      {"name": "manual_render", "kind": "manual", "enabled": true}
+    ]
+  },
+  "fallback_policy": {
+    "on_quota": ["next_provider", "manual_queue"],
+    "on_error": ["retry_backoff", "next_provider", "manual_queue"]
+  }
+}
+

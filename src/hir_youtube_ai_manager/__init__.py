@@ -1,0 +1,2 @@
+"""HIR YouTube AI Manager."""
+
