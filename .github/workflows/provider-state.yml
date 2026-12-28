@@ -20,8 +20,16 @@ jobs:
       - name: Update provider heartbeat
         run: |
           python - <<'PY'
-          from hir_youtube_ai_manager.state_store import touch_state
-          touch_state("config/provider_state.json", "github-actions-supervisor")
+          from hir_youtube_ai_manager.state_store import (
+              load_state,
+              reconcile_provider_state,
+              save_state,
+              touch_state,
+          )
+          path = "config/provider_state.json"
+          state = reconcile_provider_state(load_state(path))
+          save_state(path, state)
+          touch_state(path, "github-actions-supervisor")
           PY
       - name: Commit provider state
         run: |

@@ -2,7 +2,14 @@ import json
 
 import pytest
 
-from hir_youtube_ai_manager.state_store import load_state, save_state, touch_state
+from datetime import datetime, timedelta, timezone
+
+from hir_youtube_ai_manager.state_store import (
+    load_state,
+    reconcile_provider_state,
+    save_state,
+    touch_state,
+)
 
 
 def test_round_trip(tmp_path):
@@ -33,3 +40,26 @@ def test_touch_state(tmp_path):
     state = touch_state(str(path), "primary")
     assert state["updated_at"]
     assert "last_seen" in state["providers"]["primary"]
+
+
+def test_reconcile_expired_cooldown_and_reset():
+    now = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    state = {
+        "providers": {
+            "cooldown": {
+                "enabled": False,
+                "cooldown_until": (now - timedelta(hours=1)).isoformat(),
+            },
+            "quota": {
+                "enabled": False,
+                "used": 10,
+                "limit": 10,
+                "reset_at": (now - timedelta(hours=1)).isoformat(),
+            },
+        }
+    }
+    updated = reconcile_provider_state(state, now)
+    assert updated["providers"]["cooldown"]["enabled"] is True
+    assert "cooldown_until" not in updated["providers"]["cooldown"]
+    assert updated["providers"]["quota"]["enabled"] is True
+    assert updated["providers"]["quota"]["used"] == 0
