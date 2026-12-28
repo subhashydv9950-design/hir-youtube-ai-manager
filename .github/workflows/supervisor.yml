@@ -1,0 +1,77 @@
+name: Pipeline supervisor
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  actions: write
+  contents: read
+  issues: write
+
+jobs:
+  supervise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install .
+      - name: Collect recent runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --limit 30 --json databaseId,status,conclusion,attempt > runs.json
+          python - <<'PY'
+          import json
+          from hir_youtube_ai_manager.health import supervisor_decision
+          runs = json.load(open("runs.json", encoding="utf-8"))
+          decision = supervisor_decision(runs)
+          json.dump(decision, open("decision.json", "w", encoding="utf-8"), indent=2)
+          print(json.dumps(decision))
+          PY
+      - name: Retry failed runs once
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY' | while read -r id; do gh run rerun "$id" --repo "$GITHUB_REPOSITORY" --failed || true; done
+          import json
+          decision = json.load(open("decision.json", encoding="utf-8"))
+          print("\n".join(map(str, decision["rerun_ids"])))
+          PY
+      - name: Create or update alert issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY' > alert.txt
+          import json
+          decision = json.load(open("decision.json", encoding="utf-8"))
+          if decision["alert"]:
+              print("## Pipeline supervisor alert")
+              print("")
+              print(f"- Status: {decision['status']}")
+              print(f"- Failures: {decision['failure_count']}")
+              print(f"- Blocked/cancelled runs: {decision['blocked_count']}")
+              print("- One bounded retry was attempted where applicable.")
+          PY
+          if [ -s alert.txt ]; then
+            existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Pipeline supervisor alert in:title' --json number --jq '.[0].number' || true)"
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file alert.txt
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "[Alert] Pipeline supervisor alert" --body-file alert.txt
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supervisor-health
+          path: |
+            runs.json
+            decision.json
+            alert.txt
