@@ -1,4 +1,5 @@
 from hir_youtube_ai_manager.execution import SkillExecutor
+import json
 
 
 def registry():
@@ -34,3 +35,13 @@ def test_unknown_skill_is_queued():
     result = executor.execute("unknown", lambda provider: provider)
     assert result["status"] == "invalid_skill"
     assert result["provider"] == "manual_queue"
+
+
+def test_success_persists_usage(tmp_path):
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps({"providers": {}}), encoding="utf-8")
+    executor = SkillExecutor(registry(), {}, str(state_path))
+    result = executor.execute("script-brief", lambda provider: "draft")
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    assert result["status"] == "success"
+    assert state["providers"][result["provider"]]["used"] == 1
