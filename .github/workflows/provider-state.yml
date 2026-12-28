@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: provider-state
+  cancel-in-progress: false
+
 jobs:
   persist:
     runs-on: ubuntu-latest
@@ -20,16 +24,23 @@ jobs:
       - name: Update provider heartbeat
         run: |
           python - <<'PY'
+          import json
           from hir_youtube_ai_manager.state_store import (
               load_state,
               reconcile_provider_state,
               save_state,
               touch_state,
           )
+          from hir_youtube_ai_manager.execution import SkillExecutor
+
           path = "config/provider_state.json"
           state = reconcile_provider_state(load_state(path))
           save_state(path, state)
           touch_state(path, "github-actions-supervisor")
+
+          registry = json.load(open("config/registry.json", encoding="utf-8"))
+          executor = SkillExecutor(registry, {}, path)
+          executor.execute("script-brief", lambda provider: f"routed:{provider}")
           PY
       - name: Commit provider state
         run: |
