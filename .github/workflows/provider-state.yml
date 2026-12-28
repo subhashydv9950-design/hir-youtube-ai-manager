@@ -22,9 +22,13 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install .
       - name: Update provider heartbeat
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python - <<'PY'
           import json
+          import os
           from hir_youtube_ai_manager.state_store import (
               load_state,
               reconcile_provider_state,
@@ -32,7 +36,11 @@ jobs:
               touch_state,
           )
           from hir_youtube_ai_manager.execution import SkillExecutor
-          from hir_youtube_ai_manager.provider_health import apply_probe_snapshot, probe_local_provider
+          from hir_youtube_ai_manager.provider_health import (
+              apply_probe_snapshot,
+              external_probe_request,
+              probe_local_provider,
+          )
 
           path = "config/provider_state.json"
           state = reconcile_provider_state(load_state(path))
@@ -40,6 +48,8 @@ jobs:
           touch_state(path, "github-actions-supervisor")
           state = load_state(path)
           state = apply_probe_snapshot(state, probe_local_provider("local-template"))
+          for provider, secret_name in (("openai", "OPENAI_API_KEY"), ("gemini", "GEMINI_API_KEY")):
+              state = apply_probe_snapshot(state, external_probe_request(provider, os.getenv(secret_name)))
           save_state(path, state)
 
           registry = json.load(open("config/registry.json", encoding="utf-8"))
