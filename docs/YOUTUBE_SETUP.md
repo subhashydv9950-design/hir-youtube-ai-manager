@@ -39,6 +39,27 @@ py -m hir_youtube_ai_manager --topic "How solar panels work" --private-youtube-u
 
 Remove `HIR_APPROVED_PRIVATE_UPLOAD` and rotate/revoke credentials when not in use.
 
+## 5. Safe local preflight
+
+Run this before OAuth/upload:
+
+```powershell
+py -m hir_youtube_ai_manager --youtube-check
+```
+
+It reports missing configuration and dependencies without printing secret file contents or tokens. Token and client-secret JSON files should remain outside the repository. The repository `.gitignore` includes common local credential filenames, but gitignore is not a security boundary—verify `git status` before every push.
+
+### Testing sequence
+
+1. Install `.[youtube]`.
+2. Place the Google Desktop OAuth client JSON outside the repository.
+3. Set `YOUTUBE_CLIENT_SECRETS_FILE` and `YOUTUBE_TOKEN_FILE`.
+4. Run `--youtube-check`.
+5. Run a private upload only with an existing, reviewed MP4 and `HIR_APPROVED_PRIVATE_UPLOAD=true`.
+6. Confirm in YouTube Studio that the result is private, then revoke/remove temporary approval.
+
+Do not set public/listed privacy in this integration. Any public publishing change requires a separate review and policy gate.
+
 ## 4. GitHub Actions
 
 Do not put refresh tokens or client secrets directly in workflow YAML. Store only as GitHub Actions secrets and consider Actions cannot safely support interactive OAuth. Preferred production flow: authorized local OAuth once, encrypted secret/token handling, or a dedicated secure runner/service—not a shared public runner.
