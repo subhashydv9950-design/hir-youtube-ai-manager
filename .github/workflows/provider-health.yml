@@ -24,6 +24,7 @@ jobs:
           import os
           from hir_youtube_ai_manager.provider_health import (
               credential_probe,
+              external_probe_request,
               probe_local_provider,
           )
           local = probe_local_provider("local-template")
@@ -32,6 +33,10 @@ jobs:
               "GEMINI_API_KEY": bool(os.getenv("GEMINI_API_KEY")),
           }
           external = credential_probe(secret_names)
+          external["probes"] = {
+              "openai": external_probe_request("openai", os.getenv("OPENAI_API_KEY")),
+              "gemini": external_probe_request("gemini", os.getenv("GEMINI_API_KEY")),
+          }
           json.dump({
               "local": local,
               "external": external,

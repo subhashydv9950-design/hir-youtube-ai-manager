@@ -66,3 +66,38 @@ def credential_probe(secret_names: dict[str, bool]) -> dict:
         "missing": blocked,
         "live_probe": "allowed" if not blocked else "blocked",
     }
+
+
+def external_probe_request(provider: str, api_key: str | None, timeout: float = 10.0) -> dict:
+    provider = provider.lower().strip()
+    if provider not in {"openai", "gemini"}:
+        raise ValueError("unsupported external provider")
+    if not api_key:
+        return {"provider": provider, "status": "blocked", "action": "manual_queue", "reason": "credential_missing"}
+
+    import urllib.request
+
+    if provider == "openai":
+        request = urllib.request.Request(
+            "https://api.openai.com/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+        )
+    else:
+        from urllib.parse import urlencode
+        request = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models?{urlencode({'key': api_key})}",
+        )
+
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            response.read(1)
+            return health_decision(provider)
+    except Exception as exc:
+        kind = classify_error(exc)
+        if kind == "auth":
+            return {"provider": provider, "status": "unhealthy", "error_kind": kind, "action": "manual_queue"}
+        if kind == "quota":
+            return {"provider": provider, "status": "unhealthy", "error_kind": kind, "action": "cooldown"}
+        if kind == "transient":
+            return {"provider": provider, "status": "unhealthy", "error_kind": kind, "action": "retry_then_fallback"}
+        return {"provider": provider, "status": "unhealthy", "error_kind": kind, "action": "manual_queue"}
