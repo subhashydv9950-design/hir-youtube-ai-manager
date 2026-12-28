@@ -1,14 +1,24 @@
 {
   "providers": {
     "github-actions-supervisor": {
-      "last_seen": "2026-12-28T10:14:04.700842+00:00"
+      "last_seen": "2026-12-28T10:21:45.873727+00:00"
     },
     "local-template": {
-      "used": 2,
+      "used": 3,
       "health_status": "healthy",
       "health_action": "use",
       "probe": "local"
+    },
+    "openai": {
+      "health_status": "blocked",
+      "health_action": "manual_queue",
+      "probe": null
+    },
+    "gemini": {
+      "health_status": "blocked",
+      "health_action": "manual_queue",
+      "probe": null
     }
   },
-  "updated_at": "2026-12-28T10:14:04.700842+00:00"
+  "updated_at": "2026-12-28T10:21:45.873727+00:00"
 }
