@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from hir_youtube_ai_manager.state_store import load_state, save_state
+from hir_youtube_ai_manager.state_store import load_state, save_state, touch_state
 
 
 def test_round_trip(tmp_path):
@@ -25,3 +25,11 @@ def test_invalid_json(tmp_path):
 def test_save_rejects_non_object(tmp_path):
     with pytest.raises(ValueError):
         save_state(str(tmp_path / "state.json"), [])
+
+
+def test_touch_state(tmp_path):
+    path = tmp_path / "state.json"
+    save_state(str(path), {"providers": {}})
+    state = touch_state(str(path), "primary")
+    assert state["updated_at"]
+    assert "last_seen" in state["providers"]["primary"]

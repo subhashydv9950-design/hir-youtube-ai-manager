@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from datetime import datetime, timezone
 
 
 def load_state(path: str) -> dict:
@@ -42,4 +43,15 @@ def save_state(path: str, state: dict) -> None:
         except OSError:
             pass
         raise
+
+
+def touch_state(path: str, provider: str | None = None) -> dict:
+    state = load_state(path)
+    state["updated_at"] = datetime.now(timezone.utc).isoformat()
+    providers = state.setdefault("providers", {})
+    if provider:
+        providers.setdefault(provider, {})
+        providers[provider]["last_seen"] = state["updated_at"]
+    save_state(path, state)
+    return state
 
