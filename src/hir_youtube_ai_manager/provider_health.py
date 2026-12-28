@@ -34,3 +34,9 @@ def health_decision(provider: str, probe_error: Exception | str | None = None) -
         "error_kind": kind,
         "action": action,
     }
+
+
+def probe_local_provider(provider: str) -> dict:
+    if not provider.strip():
+        raise ValueError("provider name is required")
+    return {"provider": provider, "status": "healthy", "action": "use", "probe": "local"}

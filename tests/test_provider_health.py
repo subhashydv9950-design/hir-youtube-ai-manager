@@ -1,6 +1,6 @@
 import pytest
 
-from hir_youtube_ai_manager.provider_health import classify_error, health_decision
+from hir_youtube_ai_manager.provider_health import classify_error, health_decision, probe_local_provider
 
 
 @pytest.mark.parametrize(
@@ -20,3 +20,8 @@ def test_health_decisions():
     assert health_decision("primary")["status"] == "healthy"
     assert health_decision("primary", "429 quota")["action"] == "cooldown"
     assert health_decision("primary", "401 unauthorized")["action"] == "manual_queue"
+
+
+def test_local_probe():
+    result = probe_local_provider("local-template")
+    assert result["status"] == "healthy"
