@@ -28,3 +28,11 @@ def test_tag_action_needs_sha_review(tmp_path):
     findings = audit_action_pinning(str(tmp_path))
     assert findings
     assert findings[0]["status"] == "not-full-sha"
+
+
+def test_full_sha_is_clean(tmp_path):
+    workflows = tmp_path / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    sha = "a" * 40
+    (workflows / "test.yml").write_text(f"steps:\n  - uses: actions/checkout@{sha}\n", encoding="utf-8")
+    assert audit_action_pinning(str(tmp_path)) == []

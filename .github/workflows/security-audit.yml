@@ -30,6 +30,7 @@ jobs:
           }, open("security-audit.json", "w", encoding="utf-8"), indent=2)
           print(json.dumps(findings))
           print(json.dumps(pinning))
+          raise SystemExit(1 if pinning else 0)
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
