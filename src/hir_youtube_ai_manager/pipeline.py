@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from .research import verify_research
+
 
 def build_draft(topic: str) -> dict:
     topic = topic.strip()
@@ -11,10 +13,7 @@ def build_draft(topic: str) -> dict:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "topic": topic,
         "status": "draft_requires_human_review",
-        "research": {
-            "status": "pending",
-            "brief": "Add verified primary/authoritative sources; do not publish unverified claims.",
-        },
+        "research": verify_research([]),
         "script": {
             "status": "pending",
             "outline": [
