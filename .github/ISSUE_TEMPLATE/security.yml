@@ -1,0 +1,32 @@
+name: Security report
+description: Report a security concern privately
+title: "[Security] "
+labels:
+  - security
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, tokens or sensitive personal data."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Concise description and affected component.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Safe reproduction steps
+      description: Steps that do not expose secrets or harm accounts/services.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Handling
+      options:
+        - label: I understand this should be reported privately if actionable.
+          required: true
