@@ -1,0 +1,7 @@
+# Repository governance
+* @subhashydv9950-design
+
+.github/workflows/* @subhashydv9950-design
+constraints.txt @subhashydv9950-design
+docs/YOUTUBE_SETUP.md @subhashydv9950-design
+src/hir_youtube_ai_manager/youtube.py @subhashydv9950-design
