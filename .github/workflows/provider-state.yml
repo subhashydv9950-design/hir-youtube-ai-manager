@@ -32,11 +32,15 @@ jobs:
               touch_state,
           )
           from hir_youtube_ai_manager.execution import SkillExecutor
+          from hir_youtube_ai_manager.provider_health import apply_probe_snapshot, probe_local_provider
 
           path = "config/provider_state.json"
           state = reconcile_provider_state(load_state(path))
           save_state(path, state)
           touch_state(path, "github-actions-supervisor")
+          state = load_state(path)
+          state = apply_probe_snapshot(state, probe_local_provider("local-template"))
+          save_state(path, state)
 
           registry = json.load(open("config/registry.json", encoding="utf-8"))
           executor = SkillExecutor(registry, {}, path)

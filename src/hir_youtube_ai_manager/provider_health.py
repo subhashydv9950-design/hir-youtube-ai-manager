@@ -40,3 +40,16 @@ def probe_local_provider(provider: str) -> dict:
     if not provider.strip():
         raise ValueError("provider name is required")
     return {"provider": provider, "status": "healthy", "action": "use", "probe": "local"}
+
+
+def apply_probe_snapshot(state: dict, probe: dict) -> dict:
+    if not probe.get("provider"):
+        raise ValueError("probe provider is required")
+    updated = dict(state)
+    providers = updated.setdefault("providers", {})
+    provider = dict(providers.setdefault(probe["provider"], {}))
+    provider["health_status"] = probe.get("status", "unknown")
+    provider["health_action"] = probe.get("action")
+    provider["probe"] = probe.get("probe")
+    providers[probe["provider"]] = provider
+    return updated

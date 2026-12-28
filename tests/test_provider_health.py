@@ -1,6 +1,11 @@
 import pytest
 
-from hir_youtube_ai_manager.provider_health import classify_error, health_decision, probe_local_provider
+from hir_youtube_ai_manager.provider_health import (
+    apply_probe_snapshot,
+    classify_error,
+    health_decision,
+    probe_local_provider,
+)
 
 
 @pytest.mark.parametrize(
@@ -25,3 +30,10 @@ def test_health_decisions():
 def test_local_probe():
     result = probe_local_provider("local-template")
     assert result["status"] == "healthy"
+
+
+def test_probe_snapshot_persists():
+    state = {"providers": {}}
+    probe = probe_local_provider("local-template")
+    updated = apply_probe_snapshot(state, probe)
+    assert updated["providers"]["local-template"]["health_status"] == "healthy"
