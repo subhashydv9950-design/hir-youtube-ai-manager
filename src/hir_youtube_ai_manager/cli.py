@@ -21,7 +21,15 @@ def main() -> int:
     parser.add_argument("--render-assets")
     parser.add_argument("--render-captions")
     parser.add_argument("--render-output")
+    parser.add_argument("--preflight")
+    parser.add_argument("--approved", action="store_true")
     args = parser.parse_args()
+
+    if args.preflight:
+        from .preflight import preflight
+        manifest = json.loads(Path(args.preflight).read_text(encoding="utf-8"))
+        print(json.dumps(preflight(manifest, human_approval=args.approved), indent=2))
+        return 0
 
     if args.render_assets or args.render_captions or args.render_output:
         if not (args.render_assets and args.render_captions and args.render_output):

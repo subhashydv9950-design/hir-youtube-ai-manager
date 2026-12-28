@@ -1,0 +1,11 @@
+{
+  "assets": [
+    {"path": "assets/example.mp4", "rights": "licensed", "license": "review required"}
+  ],
+  "captions": "captions.vtt",
+  "sources": [
+    {"title": "Authoritative source", "url": "https://example.gov/source"}
+  ],
+  "reviewer": "channel-owner",
+  "duration_seconds": 30
+}
