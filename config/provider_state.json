@@ -1,8 +1,11 @@
 {
   "providers": {
     "github-actions-supervisor": {
-      "last_seen": "2026-12-28T09:51:16.673449+00:00"
+      "last_seen": "2026-12-28T09:59:32.474949+00:00"
+    },
+    "local-template": {
+      "used": 1
     }
   },
-  "updated_at": "2026-12-28T09:51:16.673449+00:00"
+  "updated_at": "2026-12-28T09:59:32.474949+00:00"
 }
