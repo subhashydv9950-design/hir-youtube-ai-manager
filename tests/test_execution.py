@@ -57,3 +57,21 @@ def test_executor_respects_persisted_limit(tmp_path):
     executor = SkillExecutor(registry(), {}, str(state_path))
     result = executor.execute("script-brief", lambda provider: provider)
     assert result["provider"] == "fallback"
+
+
+def test_paid_provider_is_removed_in_free_only_mode(tmp_path):
+    paid_registry = {
+        "skills": [{"name": "text", "capability": "text", "providers": ["openai", "local-template"]}]
+    }
+    executor = SkillExecutor(paid_registry, {}, str(tmp_path / "state.json"))
+    result = executor.execute("text", lambda provider: provider)
+    assert result["provider"] == "local-template"
+
+
+def test_unvalidated_gemini_is_removed():
+    gemini_registry = {
+        "skills": [{"name": "text", "capability": "text", "providers": ["gemini", "manual_queue"]}]
+    }
+    executor = SkillExecutor(gemini_registry, {})
+    result = executor.execute("text", lambda provider: provider)
+    assert result["provider"] == "manual_queue"
