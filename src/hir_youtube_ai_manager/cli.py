@@ -24,8 +24,14 @@ def main() -> int:
     parser.add_argument("--preflight")
     parser.add_argument("--approved", action="store_true")
     parser.add_argument("--youtube-check", action="store_true")
+    parser.add_argument("--youtube-smoke-check")
     parser.add_argument("--run-id")
     args = parser.parse_args()
+
+    if args.youtube_smoke_check:
+        from .youtube import check_private_smoke
+        print(json.dumps(check_private_smoke(args.youtube_smoke_check), indent=2))
+        return 0
 
     if args.run_id:
         if not args.topic:

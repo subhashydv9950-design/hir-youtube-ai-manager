@@ -42,6 +42,27 @@ def check_oauth_setup() -> dict:
     }
 
 
+def check_private_smoke(video_path: str) -> dict:
+    """Validate prerequisites for a private-only smoke upload without calling YouTube."""
+    setup = check_oauth_setup()
+    issues = list(setup["issues"])
+    path = Path(video_path)
+    if not path.is_file():
+        issues.append("Test MP4 does not exist")
+    elif path.suffix.lower() != ".mp4":
+        issues.append("Test upload must be an MP4")
+    if os.getenv("HIR_APPROVED_PRIVATE_UPLOAD") != "true":
+        issues.append("HIR_APPROVED_PRIVATE_UPLOAD must be true for an explicit smoke upload")
+
+    blocker = [issue for issue in issues if "does not exist yet" not in issue]
+    return {
+        "ready": not blocker,
+        "issues": issues,
+        "live_call": "blocked",
+        "privacy": "private",
+    }
+
+
 def upload_private(video_path: str, title: str, description: str) -> dict:
     """Upload a video as private only after explicit environment approval."""
     if os.getenv("HIR_APPROVED_PRIVATE_UPLOAD") != "true":
