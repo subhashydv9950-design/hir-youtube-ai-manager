@@ -47,3 +47,16 @@ Preferred:
 - Rotate keys/tokens, update local secure copies and rerun health probes.
 - Revoke YouTube OAuth access in Google account security.
 - Check provider usage/billing for unexpected activity.
+
+## Gemini HTTP 400
+
+Do not paste the API key or full response containing sensitive request details into chat or issues.
+
+Owner/provider-console checks:
+
+1. Confirm `GEMINI_API_KEY` is a Gemini/Generative Language API key, not a YouTube OAuth client/refresh token.
+2. Confirm Generative Language API is enabled for the key project.
+3. Review API key restrictions and allowed APIs/services.
+4. Confirm account/project/billing/quota/region eligibility.
+5. If uncertain, create a dedicated restricted key and update the repository secret through GitHub UI.
+6. If exposed, revoke/rotate and rerun provider health.
