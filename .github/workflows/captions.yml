@@ -16,7 +16,7 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -c constraints.txt .
       - run: python -m hir_youtube_ai_manager --cues-json config/sample_cues.json > captions.vtt
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: caption-draft
           path: captions.vtt

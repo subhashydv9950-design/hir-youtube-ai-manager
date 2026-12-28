@@ -19,7 +19,7 @@ jobs:
       - run: python -m pip install -c constraints.txt .
       - run: python -m hir_youtube_ai_manager --metrics-json config/sample_metrics.json > artifacts_metrics.json
       - run: python -m hir_youtube_ai_manager --comments-json config/sample_comments.json > artifacts_comments.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: analytics-community-review
           path: |
