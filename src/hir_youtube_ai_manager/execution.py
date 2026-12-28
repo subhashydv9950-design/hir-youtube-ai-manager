@@ -3,6 +3,8 @@
 from .quota import record_usage
 from .state_store import load_state, save_state
 from .provider_selection import select_provider
+from .provider_health import classify_error
+from datetime import datetime, timedelta, timezone
 
 
 class SkillExecutor:
@@ -42,6 +44,18 @@ class SkillExecutor:
                 return result
             except Exception as exc:
                 last_error = exc
+                kind = classify_error(exc)
+                if kind == "auth" or kind == "provider_error":
+                    break
+                if kind == "quota" and self.state_path:
+                    state = load_state(self.state_path)
+                    providers = state.setdefault("providers", {})
+                    provider = providers.setdefault(provider_name, {})
+                    provider["enabled"] = False
+                    provider["cooldown_until"] = (
+                        datetime.now(timezone.utc) + timedelta(minutes=15)
+                    ).isoformat()
+                    save_state(self.state_path, state)
 
         result = {
             "status": "manual_queue",
