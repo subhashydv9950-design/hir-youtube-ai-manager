@@ -31,3 +31,16 @@ Only add providers you are authorized to use and review their data-processing, r
 
 The workflow artifacts contain only provider presence/status names, never secret values.
 
+## Gemini HTTP 400 diagnostic
+
+A Gemini probe result with `http_status: 400` means the endpoint was reached but rejected the request. The probe does not expose the key or response body. Check:
+
+1. Generative Language API is enabled for the key's Google Cloud project.
+2. API key restrictions allow the Generative Language API and expected egress/runtime.
+3. Billing/quota requirements are met where applicable.
+4. The account/project/region supports the requested API and models.
+5. The key is for the intended Gemini/Google AI service and is not a YouTube/OAuth or unrelated credential.
+6. Rotate the key if restrictions/history indicate it may be invalid or exposed.
+
+Do not place OAuth refresh tokens or unrelated YouTube credentials in `GEMINI_API_KEY` or `HIR_YOUTUBE_AI`.
+
