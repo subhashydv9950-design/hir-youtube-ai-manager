@@ -57,3 +57,8 @@ def test_external_probe_missing_credential():
 def test_external_probe_unsupported():
     with pytest.raises(ValueError):
         external_probe_request("unknown", "key")
+
+
+def test_gemini_missing_credential():
+    result = external_probe_request("gemini", None)
+    assert result["status"] == "blocked"
