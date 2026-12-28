@@ -33,6 +33,8 @@ jobs:
           json.dump(diff, open("constraints-diff.json", "w", encoding="utf-8"), indent=2)
           print(json.dumps(diff))
           PY
+      - name: Run constrained tests
+        run: python -m pytest -q
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: constraints-refresh-diff
