@@ -1,0 +1,12 @@
+{
+  "channel_name": "HIR Education",
+  "niche": "Education/Explainer",
+  "audience": "General adult learners",
+  "languages": ["en", "hi"],
+  "cadence": "weekly",
+  "approval_owner": "channel-owner",
+  "allowed_topics": ["science", "technology", "history", "education"],
+  "prohibited_topics": ["misinformation", "hate", "dangerous instructions", "copyright infringement"],
+  "privacy_default": "private",
+  "comments_default": "draft_only"
+}
