@@ -21,10 +21,25 @@ jobs:
         run: |
           python - <<'PY'
           import json
-          from hir_youtube_ai_manager.provider_health import probe_local_provider
-          result = probe_local_provider("local-template")
-          json.dump(result, open("provider-health.json", "w", encoding="utf-8"), indent=2)
+          import os
+          from hir_youtube_ai_manager.provider_health import (
+              credential_probe,
+              probe_local_provider,
+          )
+          local = probe_local_provider("local-template")
+          secret_names = {
+              "OPENAI_API_KEY": bool(os.getenv("OPENAI_API_KEY")),
+              "GEMINI_API_KEY": bool(os.getenv("GEMINI_API_KEY")),
+          }
+          external = credential_probe(secret_names)
+          json.dump({
+              "local": local,
+              "external": external,
+          }, open("provider-health.json", "w", encoding="utf-8"), indent=2)
           PY
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: provider-health

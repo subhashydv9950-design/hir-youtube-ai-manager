@@ -53,3 +53,16 @@ def apply_probe_snapshot(state: dict, probe: dict) -> dict:
     provider["probe"] = probe.get("probe")
     providers[probe["provider"]] = provider
     return updated
+
+
+def credential_probe(secret_names: dict[str, bool]) -> dict:
+    if not isinstance(secret_names, dict):
+        raise ValueError("secret presence map is required")
+    blocked = [name for name, present in secret_names.items() if not present]
+    configured = [name for name, present in secret_names.items() if present]
+    return {
+        "status": "ready" if not blocked else "blocked",
+        "configured": configured,
+        "missing": blocked,
+        "live_probe": "allowed" if not blocked else "blocked",
+    }

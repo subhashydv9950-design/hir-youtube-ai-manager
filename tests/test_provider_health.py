@@ -2,6 +2,7 @@ import pytest
 
 from hir_youtube_ai_manager.provider_health import (
     apply_probe_snapshot,
+    credential_probe,
     classify_error,
     health_decision,
     probe_local_provider,
@@ -37,3 +38,10 @@ def test_probe_snapshot_persists():
     probe = probe_local_provider("local-template")
     updated = apply_probe_snapshot(state, probe)
     assert updated["providers"]["local-template"]["health_status"] == "healthy"
+
+
+def test_credential_probe_does_not_require_values():
+    result = credential_probe({"OPENAI_API_KEY": False, "GEMINI_API_KEY": False})
+    assert result["status"] == "blocked"
+    assert result["live_probe"] == "blocked"
+    assert set(result["missing"]) == {"OPENAI_API_KEY", "GEMINI_API_KEY"}
