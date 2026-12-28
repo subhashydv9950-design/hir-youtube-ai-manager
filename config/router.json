@@ -1,0 +1,8 @@
+{
+  "retry_seconds": 300,
+  "circuit_breaker_failures": 3,
+  "fallback_policy": {
+    "quota": ["next_provider", "manual_queue"],
+    "error": ["retry_once", "next_provider", "manual_queue"]
+  }
+}
