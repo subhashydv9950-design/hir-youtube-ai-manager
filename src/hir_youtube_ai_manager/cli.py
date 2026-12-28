@@ -24,7 +24,15 @@ def main() -> int:
     parser.add_argument("--preflight")
     parser.add_argument("--approved", action="store_true")
     parser.add_argument("--youtube-check", action="store_true")
+    parser.add_argument("--run-id")
     args = parser.parse_args()
+
+    if args.run_id:
+        if not args.topic:
+            parser.error("--topic is required with --run-id")
+        from .orchestrator import create_run
+        print(json.dumps(create_run(args.topic, args.run_id), indent=2, ensure_ascii=False))
+        return 0
 
     if args.youtube_check:
         from .youtube import check_oauth_setup
