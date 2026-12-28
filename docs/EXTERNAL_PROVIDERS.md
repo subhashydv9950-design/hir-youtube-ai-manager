@@ -29,3 +29,17 @@ Only add providers you are authorized to use and review their data-processing, r
 
 The workflow artifacts contain only provider presence/status names, never secret values.
 
+## Repository secret inventory
+
+Current repository Actions secret inventory should be checked without printing values:
+
+```powershell
+gh api repos/<owner>/<repo>/actions/secrets --jq '{total_count, secrets:[.secrets[].name]}'
+```
+
+Configure only providers approved for the channel and its data policy:
+
+- `OPENAI_API_KEY`: optional text provider probe.
+- `GEMINI_API_KEY`: optional text/provider probe.
+- YouTube OAuth: prefer local/secure-runner credential handling; do not place refresh tokens in public Actions artifacts or repository secrets unless threat model and secure-runner controls are reviewed.
+
