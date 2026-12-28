@@ -18,7 +18,17 @@ def main() -> int:
     parser.add_argument("--metrics-json")
     parser.add_argument("--comments-json")
     parser.add_argument("--cues-json")
+    parser.add_argument("--render-assets")
+    parser.add_argument("--render-captions")
+    parser.add_argument("--render-output")
     args = parser.parse_args()
+
+    if args.render_assets or args.render_captions or args.render_output:
+        if not (args.render_assets and args.render_captions and args.render_output):
+            parser.error("--render-assets, --render-captions, and --render-output are required together")
+        from .render import render_command
+        print(json.dumps(render_command(args.render_assets, args.render_captions, args.render_output)))
+        return 0
 
     if args.metrics_json:
         metrics = json.loads(Path(args.metrics_json).read_text(encoding="utf-8"))
