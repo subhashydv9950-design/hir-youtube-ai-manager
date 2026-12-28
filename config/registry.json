@@ -1,0 +1,26 @@
+{
+  "agents": [
+    {"name": "research", "skills": ["source-verification"], "status": "enabled"},
+    {"name": "content", "skills": ["script-brief", "metadata", "thumbnail-brief"], "status": "enabled"},
+    {"name": "rights", "skills": ["asset-license-check", "preflight"], "status": "enabled"},
+    {"name": "publish", "skills": ["youtube-private-upload", "upload-audit"], "status": "approval_gated"},
+    {"name": "community", "skills": ["comment-triage", "reply-draft"], "status": "draft_only"},
+    {"name": "analytics", "skills": ["metrics-analysis"], "status": "enabled"},
+    {"name": "supervisor", "skills": ["workflow-health", "bounded-retry"], "status": "enabled"}
+  ],
+  "skills": [
+    {"name": "source-verification", "capability": "research", "providers": ["local-template", "manual-queue"]},
+    {"name": "script-brief", "capability": "text", "providers": ["local-template", "manual-queue"]},
+    {"name": "metadata", "capability": "text", "providers": ["local-template", "manual-queue"]},
+    {"name": "thumbnail-brief", "capability": "image", "providers": ["local-template", "manual-queue"]},
+    {"name": "asset-license-check", "capability": "rights", "providers": ["manual-queue"]},
+    {"name": "preflight", "capability": "rights", "providers": ["local-template", "manual-queue"]},
+    {"name": "youtube-private-upload", "capability": "youtube-upload", "providers": ["official-youtube-api"]},
+    {"name": "upload-audit", "capability": "youtube-audit", "providers": ["official-youtube-api", "manual-queue"]},
+    {"name": "comment-triage", "capability": "text", "providers": ["local-template", "manual-queue"]},
+    {"name": "reply-draft", "capability": "text", "providers": ["local-template", "manual-queue"]},
+    {"name": "metrics-analysis", "capability": "analytics", "providers": ["local-template", "manual-queue"]},
+    {"name": "workflow-health", "capability": "supervision", "providers": ["github-actions"]},
+    {"name": "bounded-retry", "capability": "supervision", "providers": ["github-actions", "manual-queue"]}
+  ]
+}
