@@ -21,3 +21,5 @@ py -m pytest
 
 The scheduled workflow produces a draft artifact and never publishes or comments.
 
+See [YouTube official API setup](docs/YOUTUBE_SETUP.md) for the private-upload OAuth skeleton.
+

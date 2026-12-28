@@ -10,10 +10,25 @@ def main() -> int:
     parser.add_argument("--topic", required=True)
     parser.add_argument("--output", default="artifacts/draft.json")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--private-youtube-upload")
+    parser.add_argument("--title")
+    parser.add_argument("--description", default="")
     args = parser.parse_args()
 
+    if args.private_youtube_upload:
+        if args.dry_run:
+            parser.error("--dry-run cannot be combined with --private-youtube-upload")
+        from .youtube import upload_private
+        result = upload_private(
+            args.private_youtube_upload,
+            args.title or args.topic,
+            args.description,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+
     if not args.dry_run:
-        parser.error("--dry-run is required in this MVP")
+        parser.error("--dry-run is required unless explicitly uploading a private video")
 
     draft = build_draft(args.topic)
     output = Path(args.output)
