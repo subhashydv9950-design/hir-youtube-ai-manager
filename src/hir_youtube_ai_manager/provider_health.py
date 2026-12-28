@@ -75,6 +75,7 @@ def external_probe_request(provider: str, api_key: str | None, timeout: float = 
     if not api_key:
         return {"provider": provider, "status": "blocked", "action": "manual_queue", "reason": "credential_missing"}
 
+    import urllib.error
     import urllib.request
 
     if provider == "openai":
@@ -83,15 +84,33 @@ def external_probe_request(provider: str, api_key: str | None, timeout: float = 
             headers={"Authorization": f"Bearer {api_key}"},
         )
     else:
-        from urllib.parse import urlencode
         request = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models?{urlencode({'key': api_key})}",
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": api_key},
         )
 
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             response.read(1)
             return health_decision(provider)
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+        if status in (401, 403):
+            kind = "auth"
+        elif status == 429:
+            kind = "quota"
+        elif status >= 500:
+            kind = "transient"
+        else:
+            kind = "provider_error"
+        error_kind = kind
+        if kind == "auth":
+            return {"provider": provider, "status": "unhealthy", "error_kind": error_kind, "action": "manual_queue", "http_status": status}
+        if kind == "quota":
+            return {"provider": provider, "status": "unhealthy", "error_kind": error_kind, "action": "cooldown", "http_status": status}
+        if kind == "transient":
+            return {"provider": provider, "status": "unhealthy", "error_kind": error_kind, "action": "retry_then_fallback", "http_status": status}
+        return {"provider": provider, "status": "unhealthy", "error_kind": error_kind, "action": "manual_queue", "http_status": status}
     except Exception as exc:
         kind = classify_error(exc)
         if kind == "auth":
