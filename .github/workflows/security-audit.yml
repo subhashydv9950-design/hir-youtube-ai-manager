@@ -32,7 +32,7 @@ jobs:
           print(json.dumps(pinning))
           raise SystemExit(1 if pinning else 0)
           PY
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: static-security-audit
           path: security-audit.json
