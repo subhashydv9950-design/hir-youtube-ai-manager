@@ -24,7 +24,7 @@ jobs:
       - name: Update provider heartbeat
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.HIR_YOUTUBE_AI }}
         run: |
           python - <<'PY'
           import json

@@ -9,6 +9,8 @@ Repository **Settings → Secrets and variables → Actions → New repository s
 - `OPENAI_API_KEY`
 - `GEMINI_API_KEY`
 
+`HIR_YOUTUBE_AI` is supported as a temporary Gemini key alias when it was deliberately created for Gemini. `GEMINI_API_KEY` takes precedence when both names are configured.
+
 Only add providers you are authorized to use and review their data-processing, retention and API terms. Do not place secret values in workflow YAML, source, issues, logs or artifacts.
 
 ## Recommended minimums
