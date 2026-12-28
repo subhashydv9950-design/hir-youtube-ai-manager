@@ -1,0 +1,22 @@
+import pytest
+
+from hir_youtube_ai_manager.provider_health import classify_error, health_decision
+
+
+@pytest.mark.parametrize(
+    ("error", "kind"),
+    [
+        ("HTTP 429: quota exceeded", "quota"),
+        ("401 Unauthorized", "auth"),
+        ("gateway timeout 504", "transient"),
+        ("invalid response", "provider_error"),
+    ],
+)
+def test_classify_error(error, kind):
+    assert classify_error(error) == kind
+
+
+def test_health_decisions():
+    assert health_decision("primary")["status"] == "healthy"
+    assert health_decision("primary", "429 quota")["action"] == "cooldown"
+    assert health_decision("primary", "401 unauthorized")["action"] == "manual_queue"
