@@ -19,6 +19,15 @@ def main() -> int:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(draft, indent=2, ensure_ascii=False), encoding="utf-8")
+    approval = output.with_name("approval.md")
+    approval.write_text(
+        "# Approval required\n\n"
+        f"- Topic: {draft['topic']}\n"
+        "- Status: Draft only; no upload or comments are authorized.\n"
+        "- Review research sources, copyright/reuse risk, claims, thumbnail, and metadata.\n"
+        "- Approve by editing this issue or adding an explicit repository owner approval label/comment.\n",
+        encoding="utf-8",
+    )
     print(json.dumps(draft, indent=2, ensure_ascii=False))
     return 0
 

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIR YouTube AI Manager</title>
+  <style>
+    body { max-width: 960px; margin: 40px auto; padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; color: #202124; }
+    .card { border: 1px solid #dadce0; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    .blocked { color: #b3261e; }
+    code { background: #f1f3f4; padding: 2px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>HIR YouTube AI Manager</h1>
+  <p>Policy-gated draft control plane. This dashboard does not publish videos or post comments.</p>
+  <div class="card">
+    <h2>Pipeline state</h2>
+    <ul>
+      <li>Research: pending source verification</li>
+      <li>Script: draft generation required</li>
+      <li>Rights/policy: review required</li>
+      <li class="blocked">Upload: blocked until explicit approval</li>
+      <li class="blocked">Comments: blocked until explicit approval</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Actions</h2>
+    <p><a href="../actions">GitHub Actions</a> · <a href="../issues">Approval issues</a> · <a href="../artifacts">Run artifacts</a></p>
+  </div>
+  <div class="card">
+    <h2>Safety</h2>
+    <p>No YouTube, OAuth, or monetization credentials are stored in the repository. Publishing and community actions require external credentials and explicit policy approval.</p>
+  </div>
+</body>
+</html>
