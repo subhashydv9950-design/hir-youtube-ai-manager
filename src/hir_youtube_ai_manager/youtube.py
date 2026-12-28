@@ -2,6 +2,44 @@
 
 from pathlib import Path
 import os
+import json
+
+
+def check_oauth_setup() -> dict:
+    """Validate local OAuth configuration without printing secrets."""
+    client_file = os.getenv("YOUTUBE_CLIENT_SECRETS_FILE")
+    token_file = os.getenv("YOUTUBE_TOKEN_FILE")
+    issues = []
+
+    if not client_file:
+        issues.append("YOUTUBE_CLIENT_SECRETS_FILE is not set")
+    elif not Path(client_file).is_file():
+        issues.append("YOUTUBE_CLIENT_SECRETS_FILE does not exist")
+    if not token_file:
+        issues.append("YOUTUBE_TOKEN_FILE is not set")
+    elif not Path(token_file).is_file():
+        issues.append("YOUTUBE_TOKEN_FILE does not exist yet; first OAuth run can create it")
+
+    if client_file and Path(client_file).is_file():
+        try:
+            data = json.loads(Path(client_file).read_text(encoding="utf-8"))
+            if "installed" not in data and "web" not in data:
+                issues.append("OAuth client JSON does not contain installed or web configuration")
+        except (json.JSONDecodeError, OSError):
+            issues.append("OAuth client JSON is unreadable")
+
+    try:
+        import googleapiclient  # noqa: F401
+        import google_auth_oauthlib  # noqa: F401
+    except ImportError:
+        issues.append("Install the 'youtube' extra")
+
+    return {
+        "ready": not [issue for issue in issues if "does not exist yet" not in issue],
+        "issues": issues,
+        "scope": "https://www.googleapis.com/auth/youtube.upload",
+        "privacy": "private",
+    }
 
 
 def upload_private(video_path: str, title: str, description: str) -> dict:

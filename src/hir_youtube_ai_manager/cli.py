@@ -23,7 +23,13 @@ def main() -> int:
     parser.add_argument("--render-output")
     parser.add_argument("--preflight")
     parser.add_argument("--approved", action="store_true")
+    parser.add_argument("--youtube-check", action="store_true")
     args = parser.parse_args()
+
+    if args.youtube_check:
+        from .youtube import check_oauth_setup
+        print(json.dumps(check_oauth_setup(), indent=2))
+        return 0
 
     if args.preflight:
         from .preflight import preflight
