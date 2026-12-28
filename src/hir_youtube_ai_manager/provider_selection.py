@@ -17,6 +17,12 @@ def select_provider(candidates: list[str], state: dict, now: datetime | None = N
     providers = state.get("providers", {})
     for name in candidates:
         provider = providers.get(name, {})
+        health_status = provider.get("health_status")
+        health_action = provider.get("health_action")
+        if health_status is not None and health_status != "healthy":
+            continue
+        if health_action is not None and health_action != "use":
+            continue
         cooldown = provider.get("cooldown_until")
         if isinstance(cooldown, str):
             provider = dict(provider)

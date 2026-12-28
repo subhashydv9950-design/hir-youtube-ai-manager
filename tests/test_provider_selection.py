@@ -31,3 +31,12 @@ def test_manual_queue_when_none_available():
     now = datetime(2026, 1, 1, tzinfo=timezone.utc)
     state = {"providers": {"primary": {"enabled": False}}}
     assert select_provider(["primary"], state, now)["status"] == "manual_queue"
+
+
+def test_unhealthy_provider_is_skipped():
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    state = {"providers": {
+        "primary": {"enabled": True, "health_status": "unhealthy", "health_action": "cooldown"},
+        "fallback": {"enabled": True, "health_status": "healthy", "health_action": "use"},
+    }}
+    assert select_provider(["primary", "fallback"], state, now)["provider"] == "fallback"
