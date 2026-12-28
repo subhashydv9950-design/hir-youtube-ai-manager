@@ -1,0 +1,19 @@
+{
+  "mode": "free_only",
+  "paid_services": "disabled",
+  "providers": {
+    "local-template": {"enabled": true, "cost": "free", "fallback": ["manual_queue"]},
+    "manual_queue": {"enabled": true, "cost": "free", "fallback": []},
+    "github-actions": {"enabled": true, "cost": "free_tier_subject_to_limits", "fallback": ["manual_queue"]},
+    "gemini": {"enabled": false, "cost": "free_tier_subject_to_limits", "fallback": ["manual_queue"], "requires_free_tier_validation": true},
+    "openai": {"enabled": false, "cost": "paid_or_billing_dependent", "fallback": ["manual_queue"]},
+    "official-youtube-api": {"enabled": true, "cost": "free_with_YouTube_API_quotas", "fallback": ["manual_queue"]}
+  },
+  "rules": [
+    "Do not configure or call a provider that requires payment, paid credits, or an active billing account.",
+    "Treat all third-party free tiers as limited and changeable; never assume unlimited free usage.",
+    "Stop on quota/limit/auth/billing signals and move to manual_queue.",
+    "Prefer local templates, FFmpeg, public/free assets with compatible licenses, and GitHub Actions free-tier limits.",
+    "YouTube OAuth/private upload remains blocked until source rights, preflight and human approval gates pass."
+  ]
+}
