@@ -41,3 +41,22 @@ def audit_python_manifest(path: str) -> dict:
         "project_declares_dependencies": "optional-dependencies" in text or "dependencies =" in text,
         "manifest_review": "pin and periodically audit",
     }
+
+
+def audit_action_pinning(root: str) -> list[dict]:
+    findings = []
+    workflow_dir = Path(root) / ".github" / "workflows"
+    for path in workflow_dir.glob("*.*ml"):
+        if path.suffix not in {".yml", ".yaml"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for action in re.findall(r"^\s*-?\s*uses:\s*([^#\s]+)\s*$", text, re.MULTILINE):
+            if action.startswith("./") or action.startswith("docker://"):
+                continue
+            if "@" not in action:
+                findings.append({"path": str(path.relative_to(root)), "action": action, "status": "missing-ref"})
+                continue
+            name, ref = action.rsplit("@", 1)
+            if not re.fullmatch(r"[0-9a-fA-F]{40}", ref):
+                findings.append({"path": str(path.relative_to(root)), "action": name, "ref": ref, "status": "not-full-sha"})
+    return findings

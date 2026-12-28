@@ -21,10 +21,15 @@ jobs:
         run: |
           python - <<'PY'
           import json
-          from hir_youtube_ai_manager.security_audit import audit_workflow_actions
+          from hir_youtube_ai_manager.security_audit import audit_action_pinning, audit_workflow_actions
           findings = audit_workflow_actions(".")
-          json.dump(findings, open("security-audit.json", "w", encoding="utf-8"), indent=2)
+          pinning = audit_action_pinning(".")
+          json.dump({
+              "actions": findings,
+              "pinning": pinning,
+          }, open("security-audit.json", "w", encoding="utf-8"), indent=2)
           print(json.dumps(findings))
+          print(json.dumps(pinning))
           PY
       - uses: actions/upload-artifact@v4
         with:
