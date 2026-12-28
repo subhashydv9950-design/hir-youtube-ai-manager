@@ -13,7 +13,9 @@ class SkillExecutor:
     def __init__(self, registry: dict, provider_config: dict, state_path: str | None = None):
         self.registry = registry
         self.state_path = state_path
-        policy_path = Path(__file__).resolve().parents[2] / "config" / "free_only_policy.json"
+        policy_path = Path.cwd() / "config" / "free_only_policy.json"
+        if not policy_path.is_file():
+            policy_path = Path(__file__).resolve().parents[2] / "config" / "free_only_policy.json"
         self.free_only_policy = json.loads(policy_path.read_text(encoding="utf-8")) if policy_path.is_file() else {}
 
     def _free_only_allowed(self, provider_name: str) -> bool:
