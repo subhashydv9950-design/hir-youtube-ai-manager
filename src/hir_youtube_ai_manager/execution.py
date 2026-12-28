@@ -1,14 +1,13 @@
 """Registry-aware skill execution adapter."""
 
-from .routing import ProviderRouter
 from .quota import record_usage
 from .state_store import load_state, save_state
+from .provider_selection import select_provider
 
 
 class SkillExecutor:
     def __init__(self, registry: dict, provider_config: dict, state_path: str | None = None):
         self.registry = registry
-        self.router = ProviderRouter(provider_config)
         self.state_path = state_path
 
     def execute(self, skill_name: str, operation):
@@ -17,26 +16,40 @@ class SkillExecutor:
             return {"status": "invalid_skill", "provider": "manual_queue", "result": None}
 
         candidates = skill["providers"]
-        provider_config = {
-            skill["capability"]: [
-                {"name": name, "kind": "registry", "enabled": True}
-                for name in candidates
-            ]
+        state = load_state(self.state_path) if self.state_path else {}
+        selection = select_provider(candidates, state)
+        if selection["status"] == "manual_queue":
+            return {"status": "manual_queue", "provider": "manual_queue", "result": None, "skill": skill_name}
+
+        selected = selection["provider"]
+        candidates_from_selected = candidates[candidates.index(selected):] if selected in candidates else [selected]
+        last_error = None
+        for provider_name in candidates_from_selected:
+            provider_state = state.get("providers", {}).get(provider_name, {})
+            if provider_name != "manual_queue":
+                check = select_provider([provider_name], state)
+                if check["status"] == "manual_queue":
+                    continue
+            try:
+                result_value = operation(provider_name)
+                result = {"status": "success", "provider": provider_name, "result": result_value}
+                if self.state_path:
+                    state = load_state(self.state_path)
+                    providers = state.setdefault("providers", {})
+                    provider = providers.setdefault(provider_name, {})
+                    providers[provider_name] = record_usage(provider)
+                    save_state(self.state_path, state)
+                return result
+            except Exception as exc:
+                last_error = exc
+
+        result = {
+            "status": "manual_queue",
+            "provider": "manual_queue",
+            "result": None,
+            "error": str(last_error) if last_error else "no available provider",
+            "skill": skill_name,
         }
-        router = ProviderRouter(provider_config)
-
-        def routed_operation(provider):
-            if provider.name == "manual_queue":
-                raise RuntimeError("manual_queue is not an executable provider")
-            return operation(provider.name)
-
-        result = router.route(skill["capability"], routed_operation)
-        if result["status"] == "success" and self.state_path:
-            state = load_state(self.state_path)
-            providers = state.setdefault("providers", {})
-            provider = providers.setdefault(result["provider"], {})
-            providers[result["provider"]] = record_usage(provider)
-            save_state(self.state_path, state)
         if result["status"] == "manual_queue":
             result["skill"] = skill_name
         return result

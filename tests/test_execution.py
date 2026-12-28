@@ -45,3 +45,15 @@ def test_success_persists_usage(tmp_path):
     state = json.loads(state_path.read_text(encoding="utf-8"))
     assert result["status"] == "success"
     assert state["providers"][result["provider"]]["used"] == 1
+
+
+def test_executor_respects_persisted_limit(tmp_path):
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps({"providers": {
+        "primary": {"enabled": True, "used": 10, "limit": 10},
+        "fallback": {"enabled": True, "used": 0, "limit": 10},
+    }}), encoding="utf-8")
+
+    executor = SkillExecutor(registry(), {}, str(state_path))
+    result = executor.execute("script-brief", lambda provider: provider)
+    assert result["provider"] == "fallback"
