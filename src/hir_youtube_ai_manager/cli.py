@@ -17,6 +17,7 @@ def main() -> int:
     parser.add_argument("--description", default="")
     parser.add_argument("--metrics-json")
     parser.add_argument("--comments-json")
+    parser.add_argument("--cues-json")
     args = parser.parse_args()
 
     if args.metrics_json:
@@ -28,6 +29,12 @@ def main() -> int:
         comments = json.loads(Path(args.comments_json).read_text(encoding="utf-8"))
         triage = [triage_comment(comment) for comment in comments]
         print(json.dumps(triage, indent=2))
+        return 0
+
+    if args.cues_json:
+        from .captions import build_vtt
+        cues = json.loads(Path(args.cues_json).read_text(encoding="utf-8"))
+        print(build_vtt(cues))
         return 0
 
     if args.private_youtube_upload:
